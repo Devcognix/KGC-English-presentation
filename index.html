@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KGC Website Briefing by Dev</title>
+    <link rel="stylesheet" href="hark.css" />
+    <link rel="stylesheet" href="hark-hero.css" />
+    <style>
+      :root {
+        --x-ivory: light-dark(#f6f1e7, #1c1a17);
+        --x-wool: light-dark(#ebe2d3, #2a2622);
+        --x-wool-2: light-dark(#ddd1bd, #36312b);
+        --x-ink: light-dark(#2b2826, #efe9df);
+        --x-taupe: light-dark(#6b5c4a, #c2b39b);
+        --x-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+      }
+      body { background: var(--x-ivory); color: var(--x-ink); }
+      .x-serif, .x-intro h1, .section .head h2, .x-say h3, .step h3 { font-family: var(--x-serif); font-weight: var(--weight-regular); letter-spacing: -0.01em; }
+
+      /* intro */
+      .x-intro { padding: clamp(32px, 6vw, 72px) 0 8px; text-align: center; }
+      .x-intro__eyebrow { font: var(--type-tag); letter-spacing: 0.14em; text-transform: uppercase; color: var(--x-taupe); margin: 0 0 12px; }
+      .x-intro h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.1; margin: 0 0 14px; color: var(--x-ink); }
+      .x-intro__sub { font: var(--type-lede); font-weight: var(--weight-regular); color: var(--text-secondary); max-width: 36em; margin: 0 auto; }
+
+      /* stage */
+      .x-stage {
+        --rx: 0; --ry: 0;
+        position: relative; border-radius: var(--r-xl); padding: clamp(16px, 3vw, 32px);
+        background: radial-gradient(120% 90% at 20% 0%, var(--x-ivory) 0%, var(--x-wool) 60%, var(--x-wool-2) 100%);
+        border: 1px solid var(--stroke-secondary); outline: none; touch-action: pan-y;
+      }
+      .x-stage:focus-visible { box-shadow: 0 0 0 2px var(--x-ink); }
+      .x-stage__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+      .x-count { font: var(--type-tag); letter-spacing: 0.12em; text-transform: uppercase; color: var(--x-taupe); margin: 0; }
+      .x-count b { color: var(--x-ink); }
+      .x-hint { font: var(--type-caption); color: var(--text-secondary); margin: 0; }
+
+      .x-scene { display: grid; grid-template-columns: minmax(170px, 0.75fr) 1.35fr 1fr; grid-template-areas: "dev bubble screen"; gap: clamp(16px, 2.5vw, 32px); align-items: center; perspective: 1400px; }
+
+      /* Dev */
+      .x-dev { grid-area: dev; position: relative; aspect-ratio: 3 / 5; transform-style: preserve-3d; transform: rotateY(calc(var(--ry) * 1deg)) rotateX(calc(var(--rx) * -0.5deg)); transition: transform 600ms var(--ease-out); }
+      .x-dev::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 1%; height: 5%; border-radius: 50%; background: radial-gradient(closest-side, rgb(43 40 38 / 0.28), transparent); animation: x-shadow 4.2s ease-in-out infinite; }
+      .x-dev__float { position: absolute; inset: 0; animation: x-float 4.2s ease-in-out infinite; transform-origin: 50% 90%; }
+      .x-dev img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 42% 50%; opacity: 0; visibility: hidden; transform: translateY(10px) scale(0.97); transition: opacity 420ms var(--ease-out), transform 520ms var(--ease-out), visibility 0s 420ms; filter: drop-shadow(0 18px 24px rgb(43 40 38 / 0.18)); }
+      .x-dev img.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 420ms var(--ease-out), transform 520ms var(--ease-out); }
+      @keyframes x-float { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.012); } }
+      @keyframes x-shadow { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(0.88); opacity: 0.7; } }
+
+      /* speech bubble */
+      .x-bubble { grid-area: bubble; position: relative; display: grid; background: var(--mat-agent); backdrop-filter: var(--hark-blur); -webkit-backdrop-filter: var(--hark-blur); border: 1px solid var(--stroke-secondary); border-radius: var(--r-l); padding: clamp(18px, 2.4vw, 28px); box-shadow: var(--hark-shadow); }
+      .x-bubble::before { content: ""; position: absolute; left: -9px; top: 38%; width: 18px; height: 18px; background: inherit; border-left: 1px solid var(--stroke-secondary); border-bottom: 1px solid var(--stroke-secondary); transform: rotate(45deg); backdrop-filter: none; }
+      .x-say { grid-area: 1 / 1; opacity: 0; visibility: hidden; }
+      .x-say.is-on { opacity: 1; visibility: visible; }
+      .x-say h3 { font-size: clamp(24px, 2.6vw, 30px); line-height: 1.15; margin: 0 0 12px; color: var(--x-ink); }
+      .x-say p, .x-say li { font: var(--type-body); font-size: var(--size-prose); line-height: 1.5; margin: 0 0 10px; }
+      .x-say ul { margin: 0 0 10px; padding-left: 1.1em; }
+      .x-say li { margin: 0 0 4px; }
+      .x-say .x-line { opacity: 0; transform: translateY(6px); }
+      .x-say.is-on .x-line { animation: x-line 520ms var(--ease-out) forwards; animation-delay: calc(var(--i, 0) * 260ms + 120ms); }
+      @keyframes x-line { to { opacity: 1; transform: none; } }
+      .x-say .links { margin-top: 14px; }
+      .x-quote { font-family: var(--x-serif); font-style: italic; font-size: 19px !important; color: var(--x-ink); }
+
+      /* 3D screen */
+      .x-screens { grid-area: screen; display: grid; transform-style: preserve-3d; }
+      .x-device { grid-area: 1 / 1; align-self: center; position: relative; border-radius: var(--r-l); overflow: hidden; background: var(--fill-primary-on); border: 1px solid var(--stroke-primary);
+        box-shadow: 0 2px 4px rgb(43 40 38 / 0.08), 0 30px 60px -20px rgb(43 40 38 / 0.35), 0 50px 90px -40px rgb(43 40 38 / 0.3);
+        transform: rotateY(calc(-14deg + var(--ry) * 1.6deg)) rotateX(calc(5deg + var(--rx) * 1.2deg)) translateZ(0);
+        opacity: 0; visibility: hidden; transition: transform 700ms var(--ease-out), opacity 420ms var(--ease-out), visibility 0s 420ms; }
+      .x-device.is-on { opacity: 1; visibility: visible; transition: transform 700ms var(--ease-out), opacity 420ms var(--ease-out); animation: x-in 700ms var(--ease-out); }
+      @keyframes x-in { from { opacity: 0; translate: 24px 10px; scale: 0.94; } to { opacity: 1; translate: 0 0; scale: 1; } }
+      .x-device__img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+      .x-device__cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px; color: #f6f1e7; font: var(--type-label); background-color: rgb(28 26 23 / 0.82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); margin: 0; }
+      .x-device__cap a { color: inherit; display: inline-flex; align-items: center; min-height: var(--tap); }
+      .x-logo { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(28 26 23 / 0.38); }
+      .x-logo img { width: 52%; max-width: 200px; filter: drop-shadow(0 8px 20px rgb(0 0 0 / 0.35)); }
+      .x-panel { padding: 18px; }
+      .x-panel__eyebrow { font: var(--type-tag); letter-spacing: 0.12em; text-transform: uppercase; color: var(--x-taupe); margin: 0 0 8px; }
+      .x-panel h4 { font-family: var(--x-serif); font-weight: var(--weight-regular); font-size: 22px; margin: 0 0 10px; }
+      .x-checks { list-style: none; margin: 0; padding: 0; }
+      .x-checks li { position: relative; padding: 7px 0 7px 26px; font: var(--type-small); border-top: 1px solid var(--stroke-secondary); }
+      .x-checks li:first-child { border-top: 0; }
+      .x-checks li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 12px; height: 7px; border-left: 2px solid var(--fill-system-green); border-bottom: 2px solid var(--fill-system-green); transform: rotate(-45deg); }
+      .x-swatch { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; }
+      .x-price__fig { font-family: var(--x-serif); font-size: 46px; line-height: 1; margin: 0 0 4px; }
+      .x-price__fig small { font-family: var(--sans); font-size: 14px; color: var(--text-secondary); }
+      .x-price dl { margin: 14px 0 10px; }
+      .x-price dl div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--stroke-secondary); font: var(--type-small); }
+      .x-price dt { color: var(--text-secondary); }
+      .x-price dd { margin: 0; font-weight: var(--weight-medium); text-align: right; }
+      .x-days { list-style: none; margin: 0; padding: 0; position: relative; }
+      .x-days::before { content: ""; position: absolute; left: 21px; top: 22px; bottom: 22px; width: 1px; background: var(--stroke-primary); }
+      .x-days li { position: relative; display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; padding: 6px 0; font: var(--type-small); }
+      .x-days b { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--x-wool); border: 1px solid var(--stroke-primary); font: var(--type-tag); }
+      .x-days li:last-child b { background: var(--fill-primary); color: var(--text-primary-on); }
+
+      /* controls */
+      .x-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
+      .x-controls .btn[disabled] { opacity: 0.35; pointer-events: none; }
+      .x-dots { display: flex; gap: 0; justify-content: center; flex-wrap: wrap; }
+      .x-dot { width: var(--tap); height: var(--tap); display: grid; place-items: center; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 50%; }
+      .x-dot span { width: 10px; height: 10px; border-radius: 50%; background: var(--transparent-primary); transition: width 300ms var(--ease-out), background 300ms; }
+      .x-dot[aria-current="step"] span { width: 26px; border-radius: var(--r-pill); background: var(--x-ink); }
+      .x-dot:focus-visible { outline: 2px solid var(--x-ink); }
+
+      @media (max-width: 960px) {
+        .x-scene { grid-template-columns: minmax(150px, 0.6fr) 1.4fr; grid-template-areas: "dev bubble" "screen screen"; }
+        .x-screens { max-width: 380px; width: 100%; justify-self: center; margin-top: 8px; }
+      }
+      @media (max-width: 640px) {
+        .x-scene { grid-template-columns: 1fr; grid-template-areas: "dev" "bubble" "screen"; }
+        .x-dev { aspect-ratio: auto; height: 220px; width: 132px; justify-self: center; }
+        .x-bubble::before { left: 50%; top: -9px; margin-left: -9px; border-left: 1px solid var(--stroke-secondary); border-top: 1px solid var(--stroke-secondary); border-bottom: 0; }
+        .x-hint { display: none; }
+        .x-controls .btn { padding-inline: 14px; }
+        .x-device { transform: rotateY(-8deg) rotateX(4deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .x-dev, .x-dev__float, .x-dev::after, .x-dev img, .x-device, .x-device.is-on, .x-say.is-on .x-line, .x-dot span { animation: none !important; transition: none !important; }
+        .x-say .x-line { opacity: 1; transform: none; }
+        .x-dev { transform: none; }
+        .x-device { transform: rotateY(-10deg) rotateX(4deg); }
+      }
+      @media print {
+        .nav, #brief, .x-intro__hint { display: none !important; }
+        body { background: #fff; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page" id="top">
+      <header class="nav glass" data-auto></header>
+      <main class="main">
+        <div class="x-intro">
+          <p class="x-intro__eyebrow">For Mr. H.B. Ahmed · KGC, Kayson Global Crafts, Srinagar</p>
+          <h1>Your New Website, Explained</h1>
+          <p class="x-intro__sub">Dev from DevCognix, Bengaluru, walks you through it in seven short steps.</p>
+        </div>
+
+        <section class="section" id="brief" data-nav="Briefing">
+          <div class="x-stage" id="stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Dev's briefing, step by step">
+            <div class="x-stage__top">
+              <p class="x-count" aria-live="polite">Step <b id="x-num">1</b> of 7</p>
+              <p class="x-hint">Use Next, the dots, or your arrow keys</p>
+            </div>
+
+            <div class="x-scene">
+              <div class="x-dev" aria-hidden="false">
+                <div class="x-dev__float">
+                  <img data-pose="wave" class="is-on" src="dev-wave.png" alt="Dev waving hello" />
+                  <img data-pose="point" src="dev-point.png" alt="Dev pointing to the screen" />
+                  <img data-pose="tablet" src="dev-tablet.png" alt="Dev holding a tablet" />
+                  <img data-pose="thumbs" src="dev-thumbs.png" alt="Dev giving a thumbs up" />
+                </div>
+              </div>
+
+              <div class="x-bubble" aria-live="polite">
+                <div class="x-say is-on" data-pose="wave">
+                  <h3 class="x-line" style="--i:0">Hello</h3>
+                  <p class="x-line" style="--i:1">Hello Mr. Ahmed, I'm Dev from DevCognix in Bengaluru.</p>
+                  <p class="x-line" style="--i:2">In the next two minutes I'll show you your new website, what it costs, and how it will help KGC grow.</p>
+                </div>
+                <div class="x-say" data-pose="point">
+                  <h3 class="x-line" style="--i:0">What the website is</h3>
+                  <p class="x-line" style="--i:1">This is KGC's own online showroom.</p>
+                  <p class="x-line" style="--i:2">It shows your plain Superwool shawls, stoles and dress fabrics in a calm, premium style, like top luxury brands.</p>
+                  <p class="x-line" style="--i:3">Buyers anywhere in the world can see your range, any time, day or night.</p>
+                  <div class="links x-line" style="--i:4"><a class="btn" href="https://devcognix.github.io/KGC-India/" target="_blank" rel="noopener">See the preview</a></div>
+                </div>
+                <div class="x-say" data-pose="tablet">
+                  <h3 class="x-line" style="--i:0">What's inside</h3>
+                  <p class="x-line" style="--i:1">Let me show you what is on the website, Mr. Ahmed.</p>
+                  <p class="x-line" style="--i:2">Every product has an "Enquire" button. It opens WhatsApp straight to KGC, on +91 94191 76883.</p>
+                  <p class="x-line" style="--i:3">We show no prices. You share prices only with serious buyers.</p>
+                </div>
+                <div class="x-say" data-pose="point">
+                  <h3 class="x-line" style="--i:0">How it helps KGC</h3>
+                  <p class="x-line" style="--i:1">Here is what changes for you:</p>
+                  <ul>
+                    <li class="x-line" style="--i:2">Buyers trust a company with a proper website.</li>
+                    <li class="x-line" style="--i:3">You send one link instead of many photos and catalogues.</li>
+                    <li class="x-line" style="--i:4">Enquiries come straight to your WhatsApp.</li>
+                    <li class="x-line" style="--i:5">Designers, boutiques and exporters can find you on Google.</li>
+                    <li class="x-line" style="--i:6">Your brand looks as good as the big names.</li>
+                    <li class="x-line" style="--i:7">It works for you 24 hours a day.</li>
+                  </ul>
+                </div>
+                <div class="x-say" data-pose="tablet">
+                  <h3 class="x-line" style="--i:0">The investment</h3>
+                  <p class="x-line" style="--i:1">Building your website costs Rs 4,500, one time only. Hosting is free. No monthly fees from us.</p>
+                  <p class="x-line" style="--i:2">The domain name is your website address, for example kgcindia.com. You buy it yourself, in KGC's name, so you own it.</p>
+                  <p class="x-line x-quote" style="--i:3">"That's less than the price of one good shawl, for a showroom that never closes."</p>
+                </div>
+                <div class="x-say" data-pose="point">
+                  <h3 class="x-line" style="--i:0">How it works: 3 days</h3>
+                  <p class="x-line" style="--i:1">It is quick and simple.</p>
+                  <p class="x-line" style="--i:2">You say yes and buy the domain. Three days later, your website is live.</p>
+                  <p class="x-line" style="--i:3">You check everything before anyone sees it.</p>
+                </div>
+                <div class="x-say" data-pose="thumbs">
+                  <h3 class="x-line" style="--i:0">Let's begin</h3>
+                  <p class="x-line" style="--i:1">That's it, Mr. Ahmed.</p>
+                  <p class="x-line" style="--i:2">Just say yes, buy your domain, and in 3 days KGC is online.</p>
+                  <p class="x-line" style="--i:3">Thank you!</p>
+                  <div class="links x-line" style="--i:4">
+                    <a class="btn" href="https://devcognix.github.io/KGC-India/" target="_blank" rel="noopener">See the preview</a>
+                    <span class="chip chip--solid">Reply to Dev to confirm</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="x-screens">
+                <div class="x-device is-on">
+                  <img class="x-device__img" src="fx-hero.jpg" alt="KGC woollens in a calm setting" />
+                  <div class="x-logo"><img src="kgc-logo-kayson.png" alt="KGC, Kayson Global Crafts logo" /></div>
+                </div>
+                <div class="x-device">
+                  <img class="x-device__img" src="sw-shawls.jpg" alt="KGC Superwool shawls" />
+                  <p class="x-device__cap">Preview: <a href="https://devcognix.github.io/KGC-India/" target="_blank" rel="noopener">devcognix.github.io/KGC-India</a></p>
+                </div>
+                <div class="x-device">
+                  <img class="x-swatch" src="sw-swatches.jpg" alt="KGC colour swatches" />
+                  <div class="x-panel">
+                    <p class="x-panel__eyebrow">Inside the website</p>
+                    <ul class="x-checks">
+                      <li>Shawls, stoles and fabrics collection</li>
+                      <li>The Shade Card, a moving colour card</li>
+                      <li>Lookbook and "The Making" story</li>
+                      <li>"Enquire" on WhatsApp, on every product</li>
+                      <li>No prices shown</li>
+                      <li>Works on mobile, tablet and computer</li>
+                      <li>Your phone, email and GST number shown</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="x-device">
+                  <img class="x-device__img" src="sw-stoles.jpg" alt="KGC stoles" />
+                  <p class="x-device__cap">One link shows buyers your whole range</p>
+                </div>
+                <div class="x-device x-price">
+                  <div class="x-panel">
+                    <p class="x-panel__eyebrow">Website development</p>
+                    <p class="x-price__fig">Rs 4,500 <small>one time only</small></p>
+                    <dl>
+                      <div><dt>Hosting</dt><dd>FREE</dd></div>
+                      <div><dt>Monthly fees from us</dt><dd>None</dd></div>
+                      <div><dt>.com domain <small>at BigRock</small></dt><dd>~Rs 750 first year<br /><small>then ~Rs 1,480 to 1,500 a year</small></dd></div>
+                      <div><dt>.in domain</dt><dd>~Rs 550 first year<br /><small>then ~Rs 899 a year</small></dd></div>
+                    </dl>
+                    <p class="fineprint">Domain prices before 18% GST, checked November 2026. They change, so check at checkout.</p>
+                  </div>
+                </div>
+                <div class="x-device">
+                  <div class="x-panel">
+                    <p class="x-panel__eyebrow">From yes to live</p>
+                    <h4>Three days</h4>
+                    <ol class="x-days">
+                      <li><b>Day 0</b><span>You say yes and buy the domain.</span></li>
+                      <li><b>Day 1</b><span>We add your final photos, wording and colours.</span></li>
+                      <li><b>Day 2</b><span>You check it and tell us any changes.</span></li>
+                      <li><b>Day 3</b><span>Your website goes live on your own domain.</span></li>
+                    </ol>
+                  </div>
+                </div>
+                <div class="x-device">
+                  <img class="x-device__img" src="sw-fabric.jpg" alt="KGC dress fabric" />
+                  <p class="x-device__cap">KGC, online in 3 days</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="x-controls">
+              <button class="btn" type="button" id="x-back" disabled>Back</button>
+              <div class="x-dots" role="group" aria-label="Go to step"></div>
+              <button class="btn" type="button" id="x-next">Next</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="read" data-nav="Full brief">
+          <div class="head">
+            <p class="head__eyebrow">The whole brief on one page</p>
+            <h2>Everything Dev says, to read or print.</h2>
+          </div>
+          <div class="steps">
+            <article class="step">
+              <div class="step__intro"><p class="step__num">01</p><p class="step__eyebrow">Hello</p></div>
+              <div>
+                <h3>Hello Mr. Ahmed</h3>
+                <p>I'm Dev from DevCognix in Bengaluru. In the next two minutes I'll show you your new website, what it costs, and how it will help KGC grow.</p>
+              </div>
+            </article>
+            <article class="step">
+              <div class="step__intro"><p class="step__num">02</p><p class="step__eyebrow">What the website is</p></div>
+              <div>
+                <h3>KGC's own online showroom</h3>
+                <p>It shows your plain Superwool shawls, stoles and dress fabrics in a calm, premium style, like top luxury brands. Buyers anywhere in the world can see your range, any time, day or night.</p>
+                <p><a class="link" href="https://devcognix.github.io/KGC-India/" target="_blank" rel="noopener">See the preview</a></p>
+              </div>
+            </article>
+            <article class="step">
+              <div class="step__intro"><p class="step__num">03</p><p class="step__eyebrow">What's inside</p></div>
+              <div>
+                <h3>What's inside</h3>
+                <ul>
+                  <li>Your collection of shawls, stoles and fabrics.</li>
+                  <li>The Shade Card, a moving colour card buyers can browse.</li>
+                  <li>A Lookbook and "The Making" story.</li>
+                  <li>An "Enquire" button on every product. It opens WhatsApp straight to KGC (+91 94191 76883).</li>
+                  <li>No prices shown, so you share prices only with serious buyers.</li>
+                  <li>Works on mobile, tablet and computer.</li>
+                  <li>Your phone, email and GST number shown, so buyers trust you.</li>
+                </ul>
+              </div>
+            </article>
+            <article class="step">
+              <div class="step__intro"><p class="step__num">04</p><p class="step__eyebrow">How it helps KGC</p></div>
+              <div>
+                <h3>Here is what changes for you</h3>
+                <ul>
+                  <li>Buyers trust a company with a proper website.</li>
+                  <li>You send one link instead of many photos and catalogues.</li>
+                  <li>Enquiries come straight to your WhatsApp.</li>
+                  <li>Designers, boutiques and exporters can find you on Google.</li>
+                  <li>Your brand looks as good as the big names.</li>
+                  <li>It works for you 24 hours a day.</li>
+                </ul>
+              </div>
+            </article>
+            <article class="step">
+              <div class="step__intro"><p class="step__num">05</p><p class="step__eyebrow">The investment</p></div>
+              <div>
+                <h3>Rs 4,500, one time only</h3>
+                <p>The domain name is your website address, for example kgcindia.com. You buy it yourself, in KGC's name, so you own it.</p>
+                <div class="breakdown">
+                  <dl>
+                    <div class="row"><dt>Website development <small>One time only</small></dt><dd>Rs 4,500</dd></div>
+                    <div class="row"><dt>Hosting <small>No monthly fees from us</small></dt><dd>FREE</dd></div>
+                    <div class="row"><dt>.com domain, first year <small>At BigRock; then about Rs 1,480 to Rs 1,500 a year</small></dt><dd>~Rs 750</dd></div>
+                    <div class="row"><dt>.in domain, first year <small>Then about Rs 899 a year</small></dt><dd>~Rs 550</dd></div>
+                  </dl>
+                  <p class="fineprint">Domain prices before 18% GST, checked November 2026. They change, so check at checkout.</p>
+                </div>
+                <p><em>"That's less than the price of one good shawl, for a showroom that never closes."</em></p>
+              </div>
+            </article>
+            <article class="step">
+              <div class="step__intro"><p class="step__num">06</p><p class="step__eyebrow">How it works</p></div>
+              <div>
+                <h3>Live in 3 days</h3>
+                <ol class="timeline">
+                  <li class="is-current"><p class="timeline__when">Day 0</p><div class="timeline__what">You say yes and buy the domain.</div></li>
+                  <li><p class="timeline__when">Day 1</p><div class="timeline__what">We add your final photos, wording and colours.</div></li>
+                  <li><p class="timeline__when">Day 2</p><div class="timeline__what">You check it and tell us any changes.</div></li>
+                  <li><p class="timeline__when">Day 3</p><div class="timeline__what">Your website goes live on your own domain.</div></li>
+                </ol>
+              </div>
+            </article>
+            <article class="step">
+              <div class="step__intro"><p class="step__num">07</p><p class="step__eyebrow">Let's begin</p></div>
+              <div>
+                <h3>That's it, Mr. Ahmed</h3>
+                <p>Just say yes, buy your domain, and in 3 days KGC is online. Thank you!</p>
+                <div class="links">
+                  <a class="btn" href="https://devcognix.github.io/KGC-India/" target="_blank" rel="noopener">See the preview</a>
+                  <span class="chip chip--solid">Reply to Dev to confirm</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+      <footer class="foot">
+        <p>Presented by DevCognix, Bengaluru, for KGC, Kayson Global Crafts, Srinagar.</p>
+        <nav aria-label="Back to sections" data-auto></nav>
+        <a class="badge" href="https://hark.com/" target="_blank" rel="noopener"><span class="hark-mark"></span><span>built by hark</span></a>
+      </footer>
+    </div>
+    <script src="hark.js"></script>
+    <script>
+      (function () {
+        var stage = document.getElementById("stage");
+        var says = Array.prototype.slice.call(stage.querySelectorAll(".x-say"));
+        var screens = Array.prototype.slice.call(stage.querySelectorAll(".x-device"));
+        var poses = Array.prototype.slice.call(stage.querySelectorAll(".x-dev img"));
+        var back = document.getElementById("x-back");
+        var next = document.getElementById("x-next");
+        var num = document.getElementById("x-num");
+        var dotsWrap = stage.querySelector(".x-dots");
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+        var current = 0;
+        var titles = says.map(function (s) { return s.querySelector("h3").textContent; });
+
+        var dots = titles.map(function (t, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "x-dot";
+          b.setAttribute("aria-label", "Step " + (i + 1) + ": " + t);
+          b.appendChild(document.createElement("span"));
+          b.addEventListener("click", function () { go(i); });
+          dotsWrap.appendChild(b);
+          return b;
+        });
+
+        function go(i) {
+          if (i < 0 || i >= says.length) return;
+          current = i;
+          var pose = says[i].getAttribute("data-pose");
+          says.forEach(function (s, k) {
+            s.classList.remove("is-on");
+            s.setAttribute("aria-hidden", k === i ? "false" : "true");
+          });
+          void says[i].offsetWidth;
+          says[i].classList.add("is-on");
+          screens.forEach(function (s, k) {
+            s.classList.toggle("is-on", k === i);
+          });
+          poses.forEach(function (p) {
+            p.classList.toggle("is-on", p.getAttribute("data-pose") === pose);
+          });
+          dots.forEach(function (d, k) {
+            if (k === i) d.setAttribute("aria-current", "step");
+            else d.removeAttribute("aria-current");
+          });
+          num.textContent = i + 1;
+          back.disabled = i === 0;
+          next.disabled = i === says.length - 1;
+        }
+
+        back.addEventListener("click", function () { go(current - 1); });
+        next.addEventListener("click", function () { go(current + 1); });
+
+        document.addEventListener("keydown", function (e) {
+          var t = e.target;
+          if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+          var r = stage.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > window.innerHeight) return;
+          if (e.key === "ArrowRight") { go(current + 1); e.preventDefault(); }
+          if (e.key === "ArrowLeft") { go(current - 1); e.preventDefault(); }
+        });
+
+        var sx = null, sy = null;
+        stage.addEventListener("touchstart", function (e) {
+          sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+        }, { passive: true });
+        stage.addEventListener("touchend", function (e) {
+          if (sx === null) return;
+          var dx = e.changedTouches[0].clientX - sx;
+          var dy = e.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) go(current + (dx < 0 ? 1 : -1));
+          sx = null;
+        }, { passive: true });
+
+        stage.addEventListener("pointermove", function (e) {
+          if (reduce.matches || e.pointerType !== "mouse") return;
+          var r = stage.getBoundingClientRect();
+          var x = (e.clientX - r.left) / r.width - 0.5;
+          var y = (e.clientY - r.top) / r.height - 0.5;
+          stage.style.setProperty("--ry", (x * 8).toFixed(2));
+          stage.style.setProperty("--rx", (y * 6).toFixed(2));
+        });
+        stage.addEventListener("pointerleave", function () {
+          stage.style.setProperty("--ry", 0);
+          stage.style.setProperty("--rx", 0);
+        });
+
+        go(0);
+      })();
+    </script>
+  </body>
+</html>
